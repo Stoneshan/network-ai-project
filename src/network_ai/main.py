@@ -1,7 +1,9 @@
 from pathlib import Path
 import json
+from dataclasses import asdict
 from network_ai.parser.config_loader import load_config
-from network_ai.parser import config_parser
+from network_ai.parser.config_parser import parse_config
+
 def main():
     #配置文件路径
     project_root = Path(__file__).resolve().parents[2]
@@ -9,9 +11,14 @@ def main():
     config_text = load_config(str(config_path))
     
     # 解析配置
-    parsed_data = config_parser.parse_config(config_text)
+    device = parse_config(config_text)
 
-    print(json.dumps(parsed_data,indent=4,ensure_ascii=False))
+    # dataclass 对象转换为普通字典
+    device_dict = asdict(device)
+
+    # 字典转换为JSON
+    print(json.dumps(device_dict,indent=4,ensure_ascii=False))
+
 
 if __name__ == "__main__":
     main()
