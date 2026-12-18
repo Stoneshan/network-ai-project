@@ -3,6 +3,8 @@ import json
 from dataclasses import asdict
 from network_ai.parser.config_loader import load_config
 from network_ai.parser.config_parser import parse_config
+from network_ai.analyzer.config_checker import check_interfaces
+from network_ai.ai.ai_analyzer import prepare_network_data,analyze_network
 
 def main():
     #配置文件路径
@@ -17,7 +19,17 @@ def main():
     device_dict = asdict(device)
 
     # 字典转换为JSON
-    print(json.dumps(device_dict,indent=4,ensure_ascii=False))
+    # print(json.dumps(device_dict,indent=4,ensure_ascii=False))
+
+    # 检查配置
+    check_results = check_interfaces(device)
+    # print(json.dumps(check_results,ensure_ascii=False,indent=4))
+
+    # 接入大模型进行分析
+    device_json = prepare_network_data(device,check_results)
+
+    report = analyze_network(device_json)
+    print(report)
 
 
 if __name__ == "__main__":
